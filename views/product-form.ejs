@@ -1,0 +1,106 @@
+<%- include("partials/header") %>
+
+<section class="page-heading">
+  <p class="eyebrow">RECORD DETAILS</p>
+  <h1><%= pageTitle %></h1>
+  <p class="muted">Enter the information below. Image upload is optional.</p>
+</section>
+
+<form class="form-card" action="<%= action %>" method="POST" enctype="multipart/form-data">
+  <% if (method === "POST" && action.includes("_method=PUT")) { %>
+    <input type="hidden" name="_method" value="PUT">
+  <% } %>
+
+  <label for="name">Record name *</label>
+  <input id="name" name="name" type="text" maxlength="100" required value="<%= product.name || '' %>">
+
+  <label for="category">Category *</label>
+  <select id="category" name="category" required>
+    <option value="">Choose category</option>
+    <option value="Juice" <%= product.category === "Juice" ? "selected" : "" %>>Juice</option>
+    <option value="Device" <%= product.category === "Device" ? "selected" : "" %>>Device</option>
+    <option value="Other" <%= product.category === "Other" ? "selected" : "" %>>Other</option>
+  </select>
+
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="4" maxlength="500"><%= product.description || "" %></textarea>
+  <small id="desc-counter" class="muted"><%= (product.description || "").length %> / 500 characters</small>
+
+  <label for="availability">Recorded availability</label>
+  <select id="availability" name="availability" required>
+    <option value="Available" <%= product.availability === "Available" ? "selected" : "" %>>Available</option>
+    <option value="Unavailable" <%= product.availability === "Unavailable" ? "selected" : "" %>>Unavailable</option>
+  </select>
+
+  <div class="form-group">
+    <label for="stock">Stock Quantity *</label>
+    <input
+      type="number"
+      id="stock"
+      name="stock"
+      min="0"
+      step="1"
+      value="<%= product.stock !== undefined ? product.stock : 0 %>"
+      required
+      placeholder="Enter stock quantity"
+    >
+  </div>
+
+  <label for="image">Image (JPG, PNG, WEBP; max 3 MB)</label>
+  <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+
+  <div
+    id="image-preview-wrap"
+    class="current-image"
+    data-image-src="<%= product.image || '' %>"
+    hidden
+  >
+    <span class="muted" id="image-preview-label">Current image</span>
+    <img id="image-preview" src="" alt="Product image preview">
+  </div>
+
+  <div class="form-actions">
+    <button class="button" type="submit">Save Record</button>
+    <a class="button button-light" href="/admin">Cancel</a>
+  </div>
+</form>
+
+<script>
+  (function () {
+    const descInput = document.getElementById("description");
+    const descCounter = document.getElementById("desc-counter");
+    if (descInput && descCounter) {
+      descInput.addEventListener("input", function () {
+        descCounter.textContent = descInput.value.length + " / 500 characters";
+      });
+    }
+
+    const fileInput = document.getElementById("image");
+    const previewWrap = document.getElementById("image-preview-wrap");
+    const previewImg = document.getElementById("image-preview");
+    const previewLabel = document.getElementById("image-preview-label");
+
+    if (fileInput && previewWrap && previewImg) {
+      const existingSrc = previewWrap.getAttribute("data-image-src");
+      if (existingSrc) {
+        previewImg.src = existingSrc;
+        if (previewLabel) previewLabel.textContent = "Current image";
+        previewWrap.hidden = false;
+      }
+
+      fileInput.addEventListener("change", function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          previewImg.src = e.target.result;
+          if (previewLabel) previewLabel.textContent = "New image preview";
+          previewWrap.hidden = false;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  })();
+</script>
+
+<%- include("partials/footer") %>

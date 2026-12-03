@@ -1,0 +1,151 @@
+<%- include("partials/header") %>
+
+<section class="catalog-shell">
+  <div class="catalog-intro">
+    <p class="catalog-kicker">THE COLLECTION</p>
+    <h1>Explore the Flavors</h1>
+    <p class="catalog-subtitle">
+      Browse the Flavors and explore product details.
+    </p>
+  </div>
+
+  <form class="catalog-search" action="/" method="GET">
+    <span class="search-icon" aria-hidden="true">⌕</span>
+
+    <input
+      type="search"
+      name="search"
+      placeholder="Search the Flavors..."
+      value="<%= search %>"
+      aria-label="Search the Flavors"
+    >
+
+    <% if (category) { %>
+      <input type="hidden" name="category" value="<%= category %>">
+    <% } %>
+
+    <button type="submit" aria-label="Search">Search</button>
+  </form>
+
+  <nav class="category-tabs" aria-label="Product categories">
+    <a
+      class="category-tab <%= !category ? 'active' : '' %>"
+      href="/<%= search ? '?search=' + encodeURIComponent(search) : '' %>"
+    >All</a>
+
+    <a
+      class="category-tab <%= category === 'Juice' ? 'active' : '' %>"
+      href="/?category=Juice<%= search ? '&search=' + encodeURIComponent(search) : '' %>"
+    >Juice</a>
+
+    <a
+      class="category-tab <%= category === 'Device' ? 'active' : '' %>"
+      href="/?category=Device<%= search ? '&search=' + encodeURIComponent(search) : '' %>"
+    >Devices</a>
+
+    <a
+      class="category-tab <%= category === 'Other' ? 'active' : '' %>"
+      href="/?category=Other<%= search ? '&search=' + encodeURIComponent(search) : '' %>"
+    >Other</a>
+  </nav>
+
+  <% if (search || category) { %>
+    <div class="catalog-filter-bar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 20px;font-size:0.95rem;">
+      <span>
+        Showing <strong><%= products.length %></strong>
+        <%= products.length === 1 ? 'item' : 'items' %>
+        <% if (category) { %> in <strong><%= category === 'Device' ? 'Devices' : category %></strong><% } %>
+        <% if (search) { %> matching "<strong><%= search %></strong>"<% } %>
+      </span>
+      <a href="/" class="clear-filters-link">Clear filters</a>
+    </div>
+  <% } %>
+
+  <% if (products.length === 0) { %>
+
+    <div class="catalog-empty">
+      <span class="empty-mark">✳</span>
+      <h2>No products to show yet</h2>
+      <p>
+        Try another search or category, or add a product from Manage Records.
+      </p>
+      <% if (search || category) { %>
+        <p style="margin-top: 12px;">
+          <a href="/" class="category-tab active">Reset Search &amp; Filters</a>
+        </p>
+      <% } %>
+    </div>
+
+  <% } else { %>
+
+    <section class="product-grid" aria-label="Flavors products">
+
+      <% products.forEach(product => { %>
+        <% const safeStock = Number.isFinite(Number(product.stock)) ? Number(product.stock) : 0; %>
+        <% const isJuice = product.category === 'Juice'; %>
+        <% const isAvailable = product.availability === 'Available' && (!isJuice || safeStock > 0); %>
+
+        <article class="product-card">
+
+          <div class="product-visual">
+            <% if (product.image) { %>
+              <img
+                class="product-image"
+                src="<%= product.image %>"
+                alt="<%= product.name %>"
+                loading="lazy"
+              >
+            <% } else { %>
+              <div class="image-placeholder">
+                <span>Product image</span>
+              </div>
+            <% } %>
+          </div>
+
+          <div class="product-info">
+
+            <div class="product-title-row">
+              <h2><%= product.name %></h2>
+
+              <span class="product-category">
+                <%= product.category === 'Device' ? 'Devices' : product.category %>
+              </span>
+            </div>
+
+            <p class="availability-line">
+              <span class="availability-dot <%= isAvailable ? 'is-available' : 'is-unavailable' %>"></span>
+
+              Availability:
+              <strong>
+                <%= isAvailable ? 'Available' : 'Unavailable' %>
+              </strong>
+            </p>
+
+            <% if (isJuice) { %>
+              <p class="stock-line">
+                <% if (safeStock > 0) { %>
+                  Remaining Stock:
+                  <strong><%= safeStock %></strong>
+                <% } else { %>
+                  <strong>Out of Stock</strong>
+                <% } %>
+              </p>
+            <% } %>
+
+            <% if (product.description) { %>
+              <p class="product-description">
+                <%= product.description %>
+              </p>
+            <% } %>
+
+          </div>
+        </article>
+
+      <% }) %>
+
+    </section>
+
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>

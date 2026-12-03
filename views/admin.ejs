@@ -1,0 +1,99 @@
+<%- include("partials/header") %>
+
+<section class="page-heading heading-row">
+  <div>
+    <p class="eyebrow">ADMINISTRATION</p>
+    <h1>Dashboard</h1>
+    <p class="muted">Welcome back, <strong><%= currentUser ? currentUser.name : "Admin" %></strong>.</p>
+  </div>
+  <form action="/admin/logout" method="POST">
+    <button class="button button-light" type="submit">Sign out</button>
+  </form>
+</section>
+
+<div class="stats-grid">
+  <article class="stat-card">
+    <span class="muted">Flavors records</span>
+    <strong><%= productCount %></strong>
+    <span class="muted"><%= availableCount %> available · <%= unavailableCount %> unavailable</span>
+    <a href="#records">Manage products →</a>
+  </article>
+
+  <article class="stat-card">
+    <span class="muted">Out-of-stock Juice</span>
+    <strong><%= outOfStockJuiceCount %></strong>
+    <span class="muted">Juice items with 0 stock</span>
+    <a href="/admin/new">+ Restock or add item →</a>
+  </article>
+
+  <article class="stat-card">
+    <span class="muted">Team accounts</span>
+    <strong><%= userCount %></strong>
+    <% if (currentUser && currentUser.role === "admin") { %>
+      <a href="/admin/users">Manage users →</a>
+    <% } else { %>
+      <span class="muted">Admin access required</span>
+    <% } %>
+  </article>
+</div>
+
+<section id="records" class="page-heading heading-row">
+  <div>
+    <p class="eyebrow">FLAVORS</p>
+    <h2>Product records</h2>
+  </div>
+  <a class="button" href="/admin/new">+ Add product</a>
+</section>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Availability</th>
+        <th>Stock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!products.length) { %>
+        <tr>
+          <td colspan="6" class="table-empty">No records yet.</td>
+        </tr>
+      <% } %>
+
+      <% products.forEach(product => { %>
+        <% const safeStock = Number.isFinite(Number(product.stock)) ? Number(product.stock) : 0; %>
+        <tr>
+          <td>
+            <% if (product.image) { %>
+              <img class="thumb" src="<%= product.image %>" alt="<%= product.name %>">
+            <% } else { %>
+              —
+            <% } %>
+          </td>
+          <td><strong><%= product.name %></strong></td>
+          <td><%= product.category %></td>
+          <td><%= product.availability %></td>
+          <td>
+            <% if (product.category === "Juice") { %>
+              <%= safeStock === 0 ? "Out of Stock (0)" : safeStock %>
+            <% } else { %>
+              <%= safeStock %>
+            <% } %>
+          </td>
+          <td class="actions">
+            <a class="text-link" href="/admin/<%= product._id %>/edit">Edit</a>
+            <form action="/admin/<%= product._id %>?_method=DELETE" method="POST" class="inline-form" data-confirm="Delete this record?">
+              <button class="text-button danger" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include("partials/footer") %>
